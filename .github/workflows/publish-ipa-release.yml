@@ -1,0 +1,45 @@
+name: Publish IPA release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Build run ID holding the msime-ios-unsigned-ipa artifact"
+        required: true
+      tag:
+        description: "Release tag to create"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download IPA artifact from build run
+        uses: actions/download-artifact@v4
+        with:
+          name: msime-ios-unsigned-ipa
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: dist
+
+      - name: Inspect IPA
+        run: |
+          ls -lh dist
+          for f in dist/*.ipa; do
+            echo "== $f"
+            unzip -l "$f" | grep -E "PlugIns/.*\.appex/Info\.plist" || true
+            sha256sum "$f"
+          done
+
+      - name: Create release with IPA asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.tag }}" dist/*.ipa \
+            --repo "${{ github.repository }}" \
+            --title "水杉 iOS 主线未签名 IPA ${{ inputs.tag }}" \
+            --notes "由 ios-fork-build（macos-26-intel）从主线编译的未签名 IPA，构建 run ${{ inputs.run_id }}。用 SideStore 自签安装，弹窗选 Keep App Extensions (Use Main Profile)。自签版与 TestFlight 版同 Bundle ID 会覆盖 TF 版，安装前请备份设置与个人词库。"
