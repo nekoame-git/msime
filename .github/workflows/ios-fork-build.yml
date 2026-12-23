@@ -116,7 +116,7 @@ jobs:
   # 这个包本身装不上手机，必须先用你的 Apple ID 重签。
   ipa:
     name: iOS unsigned IPA (fork)
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 150
     env:
       CARGO_INCREMENTAL: '0'
