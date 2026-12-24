@@ -24,8 +24,8 @@ jobs:
           python3 - <<'EOF'
           import zipfile,glob,os,hashlib
           src=glob.glob('*.ipa')[0]
-          dst=src.replace('-unsigned.ipa','-slim-unsigned.ipa')
-          drop=['msime-wubi.db','msime-japanese.dat','msime-zhuyin.db','msime-cantonese.db','msime-stroke.db','/offline-glosses/','/wordbooks/']
+          dst=src.replace('-unsigned.ipa','-slim2-unsigned.ipa')
+          drop=['msime-wubi.db','msime-japanese.dat']
           zin=zipfile.ZipFile(src)
           with zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as zout:
               for i in zin.infolist():
@@ -37,9 +37,9 @@ jobs:
           print(dst,os.path.getsize(dst))
           print(hashlib.sha256(open(dst,'rb').read()).hexdigest())
           EOF
-          ls -lh *slim*
+          ls -lh *slim2*
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ inputs.tag }}" *slim-unsigned.ipa --repo "${{ github.repository }}" --title "${{ inputs.tag }}" --notes "水杉主线精简版：去掉五笔/日语/注音/粤语/笔画词库、离线释义与单词书，保留拼音/英文/重排模型。未签名 IPA，SideStore 自签，选 Keep App Extensions (Use Main Profile)。"
+          gh release create "${{ inputs.tag }}" *slim2-unsigned.ipa --repo "${{ github.repository }}" --title "${{ inputs.tag }}" --notes "水杉主线精简版：仅去掉五笔与日语词库，其余资源完整保留。未签名 IPA，SideStore 自签，选 Keep App Extensions (Use Main Profile)。"
